@@ -1,0 +1,78 @@
+@model DriveDetailsViewModel
+@{ ViewData["Title"] = Model.Drive.CompanyName + " - " + Model.Drive.RoleTitle; var d = Model.Drive; }
+
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Index">Drives</a></li><li class="breadcrumb-item active">@d.CompanyName</li></ol></nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card mb-4"><div class="card-body">
+            <div class="d-flex justify-content-between">
+                <div><h3 class="mb-0">@d.RoleTitle</h3><div class="text-muted fs-5">@d.CompanyName</div></div>
+                <div><span class="badge @d.StatusBadge fs-6">@d.StatusText</span></div>
+            </div>
+            <hr />
+            <p style="white-space: pre-line">@(string.IsNullOrWhiteSpace(d.Description) ? "No description provided." : d.Description)</p>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Package</dt><dd class="col-sm-8">@(d.PackageLpa?.ToString("0.0") ?? "Not disclosed") LPA</dd>
+                <dt class="col-sm-4">Location</dt><dd class="col-sm-8">@(d.Location ?? "-")</dd>
+                <dt class="col-sm-4">Drive date</dt><dd class="col-sm-8">@d.DriveDate.ToString("dddd, dd MMM yyyy HH:mm")</dd>
+                <dt class="col-sm-4">Application deadline</dt><dd class="col-sm-8">@d.ApplicationDeadline.ToString("dddd, dd MMM yyyy HH:mm")</dd>
+            </dl>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+            <h5>Student reviews of @d.CompanyName
+                @if (Model.Rating.Count > 0) { <small class="text-muted">- <span class="rating-star">★</span> @Model.Rating.Average.ToString("0.0") (@Model.Rating.Count)</small> }
+            </h5>
+            @foreach (var r in Model.Reviews)
+            {
+                <div class="border-top pt-2 mt-2">
+                    <span class="rating-star">@(new string('★', r.Rating))</span><span class="text-muted">@(new string('★', 5 - r.Rating))</span>
+                    <span class="small text-muted ms-2">@r.StudentName - @r.RoleTitle - @r.CreatedAt.ToString("dd MMM yyyy")</span>
+                    <p class="mb-0">@r.Review</p>
+                </div>
+            }
+            @if (!Model.Reviews.Any()) { <p class="text-muted mb-0">No approved reviews yet.</p> }
+        </div></div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-3"><div class="card-body">
+            <h5>Eligibility</h5>
+            <ul class="list-unstyled mb-0">
+                <li>Minimum CGPA: <strong>@d.MinCgpa.ToString("0.00")</strong></li>
+                <li>Branches: <strong>@d.EligibleBranches</strong></li>
+                <li>Graduation year: <strong>@d.GraduationYear</strong></li>
+            </ul>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+            <h5>Apply</h5>
+            @if (!User.Identity!.IsAuthenticated)
+            {
+                <p class="text-muted">Sign in as a student to apply.</p>
+                <a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Login</a>
+            }
+            else if (!Model.IsStudent)
+            {
+                <p class="text-muted mb-2">You are signed in as staff.</p>
+                <a class="btn btn-outline-primary" asp-area="Admin" asp-controller="Drives" asp-action="Details" asp-route-id="@d.DriveId">Manage drive</a>
+            }
+            else if (Model.ExistingApplication is { Status: not ApplicationStatus.Withdrawn } existing)
+            {
+                <p>You applied on @existing.AppliedAt.ToString("dd MMM yyyy"). Status: <partial name="_StatusBadge" model="existing.Status" /></p>
+                <a class="btn btn-outline-primary" asp-controller="Student" asp-action="ApplicationDetails" asp-route-id="@existing.ApplicationId">View application</a>
+            }
+            else if (Model.Eligibility is { IsEligible: true })
+            {
+                <p class="text-success">You meet all eligibility criteria.</p>
+                <a class="btn btn-success" asp-controller="Student" asp-action="Apply" asp-route-driveId="@d.DriveId">@(Model.ExistingApplication != null ? "Re-apply" : "Apply now")</a>
+            }
+            else if (Model.Eligibility != null)
+            {
+                <p class="text-danger mb-1">You cannot apply:</p>
+                <ul class="small text-danger mb-0">@foreach (var reason in Model.Eligibility.Reasons) { <li>@reason</li> }</ul>
+            }
+        </div></div>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "Home"; }
+
+<section class="hero p-5 mb-4">
+    <h1 class="display-5 fw-bold">Campus placements, organised.</h1>
+    <p class="lead mb-4">Browse company drives, apply in a click, track every stage, and review the companies you met.</p>
+    <a class="btn btn-warning btn-lg me-2" asp-controller="Drives" asp-action="Index">Browse open drives</a>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">Create student account</a>
+    }
+</section>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="display-6">@Model.Stats.OpenDrives</div><div class="text-muted">Open drives</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="display-6">@Model.Stats.Companies</div><div class="text-muted">Recruiters</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="display-6">@Model.Stats.StudentsPlaced</div><div class="text-muted">Students placed</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="display-6">@(Model.Stats.HighestPackage?.ToString("0.0") ?? "-")</div><div class="text-muted">Highest package (LPA)</div></div></div></div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h4 class="mb-0">Upcoming drives</h4>
+    <a asp-controller="Drives" asp-action="Index">View all</a>
+</div>
+<div class="row g-3">
+    @foreach (var d in Model.UpcomingDrives)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title mb-0">@d.CompanyName</h5>
+                    <div class="text-muted mb-2">@d.RoleTitle</div>
+                    <ul class="list-unstyled small mb-3">
+                        <li>Package: @(d.PackageLpa?.ToString("0.0") ?? "-") LPA</li>
+                        <li>Min CGPA: @d.MinCgpa.ToString("0.00") | Branches: @d.EligibleBranches</li>
+                        <li>Drive date: @d.DriveDate.ToString("dd MMM yyyy")</li>
+                        <li>Apply by: @d.ApplicationDeadline.ToString("dd MMM yyyy, HH:mm")</li>
+                    </ul>
+                    <a class="btn btn-sm btn-primary" asp-controller="Drives" asp-action="Details" asp-route-id="@d.DriveId">View details</a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.UpcomingDrives.Any())
+    {
+        <div class="col-12"><div class="alert alert-info">No open drives right now. Please check back soon.</div></div>
+    }
+</div>

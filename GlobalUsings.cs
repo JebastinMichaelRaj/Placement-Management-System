@@ -1,0 +1,16 @@
+global using Dapper;
+global using Microsoft.Data.SqlClient;
+global using System.ComponentModel.DataAnnotations;
+global using Microsoft.AspNetCore.Authentication;
+global using Microsoft.AspNetCore.Authentication.Cookies;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.Mvc.ModelBinding;
+global using Microsoft.AspNetCore.Mvc.Rendering;
+global using PlacementManagement.Common;
+global using PlacementManagement.Data;
+global using PlacementManagement.Models.Entities;
+global using PlacementManagement.Models.Filters;
+global using PlacementManagement.Models.ViewModels;
+global using PlacementManagement.Repositories;
+global using PlacementManagement.Services;

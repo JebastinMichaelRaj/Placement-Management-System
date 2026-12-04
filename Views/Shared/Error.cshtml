@@ -1,0 +1,9 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Error"; }
+<div class="text-center py-5">
+    <h1 class="display-5 text-danger">Something went wrong</h1>
+    <p class="lead">An unexpected error occurred. The incident has been logged.</p>
+    @if (!string.IsNullOrEmpty(Model.RequestId)) { <p class="text-muted">Request ID: <code>@Model.RequestId</code></p> }
+    @if (!string.IsNullOrEmpty(Model.Detail)) { <p class="text-muted small">@Model.Detail</p> }
+    <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+</div>

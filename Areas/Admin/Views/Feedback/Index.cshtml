@@ -1,0 +1,32 @@
+@model ListViewModel<FeedbackFilter, Feedback>
+@{ ViewData["Title"] = "Feedback moderation"; var f = Model.Filter; }
+<h2 class="mb-3">Feedback moderation</h2>
+<form method="get" class="card card-body mb-3"><div class="row g-2">
+    <div class="col-md-4"><select name="CompanyId" class="form-select" asp-items="(SelectList)ViewBag.Companies"><option value="">All companies</option></select></div>
+    <div class="col-md-3"><select name="Status" class="form-select" asp-items="(SelectList)ViewBag.Statuses"><option value="">All statuses</option></select></div>
+    <div class="col-md-5 text-end"><button class="btn btn-primary">Filter</button></div>
+</div></form>
+
+@foreach (var fb in Model.Result.Items)
+{
+    <div class="card mb-3"><div class="card-body">
+        <div class="d-flex justify-content-between">
+            <div><strong>@fb.CompanyName</strong> <span class="text-muted">- @fb.RoleTitle</span>
+                <div class="rating-star">@(new string('★', fb.Rating))<span class="text-muted">@(new string('★', 5 - fb.Rating))</span></div></div>
+            <div class="text-end"><span class="badge @(fb.Status == FeedbackStatus.Approved ? "text-bg-success" : fb.Status == FeedbackStatus.Rejected ? "text-bg-danger" : "text-bg-warning")">@fb.Status</span>
+                <div class="small text-muted">@fb.StudentName - @fb.CreatedAt.ToString("dd MMM yyyy")</div></div>
+        </div>
+        <p class="my-2">@fb.Review</p>
+        @if (!string.IsNullOrWhiteSpace(fb.ModerationNote)) { <p class="small text-muted mb-2">Moderator note: @fb.ModerationNote</p> }
+        <form asp-action="Moderate" method="post" class="row g-2">
+            <input type="hidden" name="id" value="@fb.FeedbackId" />
+            <div class="col-md-6"><input name="note" class="form-control form-control-sm" maxlength="300" placeholder="Optional note" /></div>
+            <div class="col-md-6 text-end">
+                @if (fb.Status != FeedbackStatus.Approved) { <button class="btn btn-sm btn-success" name="decision" value="Approved">Approve</button> }
+                @if (fb.Status != FeedbackStatus.Rejected) { <button class="btn btn-sm btn-outline-danger" name="decision" value="Rejected">Reject</button> }
+            </div>
+        </form>
+    </div></div>
+}
+@if (!Model.Result.Items.Any()) { <div class="alert alert-info">Nothing to moderate for the selected filters.</div> }
+<partial name="_Pager" model="Model.Result" />

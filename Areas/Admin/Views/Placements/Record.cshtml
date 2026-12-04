@@ -1,0 +1,29 @@
+@model PlacementRecordViewModel
+@{ ViewData["Title"] = "Record outcome"; var a = Model.Application!; }
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card"><div class="card-body p-4">
+    <h3>Record outcome</h3>
+    <p class="text-muted">@a.StudentName (@a.RollNumber) - @a.CompanyName, @a.RoleTitle. Current status: <partial name="_StatusBadge" model="a.Status" /></p>
+    <form asp-action="Record" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="ApplicationId" />
+        <div class="mb-3"><label asp-for="Outcome" class="form-label"></label>
+            <select asp-for="Outcome" class="form-select" id="outcome"><option value="Selected">Selected</option><option value="Rejected">Rejected</option></select><span asp-validation-for="Outcome" class="text-danger"></span></div>
+        <div id="offer-fields" class="row">
+            <div class="col-md-6 mb-3"><label asp-for="PackageLpa" class="form-label"></label><input asp-for="PackageLpa" type="number" step="0.01" class="form-control" /><span asp-validation-for="PackageLpa" class="text-danger"></span></div>
+            <div class="col-md-6 mb-3"><label asp-for="JoiningDate" class="form-label"></label><input asp-for="JoiningDate" class="form-control" /><span asp-validation-for="JoiningDate" class="text-danger"></span></div>
+        </div>
+        <div class="mb-3"><label asp-for="Remarks" class="form-label"></label><textarea asp-for="Remarks" rows="3" class="form-control"></textarea><span asp-validation-for="Remarks" class="text-danger"></span></div>
+        <button class="btn btn-primary" type="submit">Save outcome</button>
+        <a class="btn btn-link" asp-controller="Applications" asp-action="Details" asp-route-id="@Model.ApplicationId">Cancel</a>
+    </form>
+</div></div></div></div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var sel = document.getElementById('outcome'), box = document.getElementById('offer-fields');
+            function sync() { box.style.display = sel.value === 'Selected' ? '' : 'none'; }
+            sel.addEventListener('change', sync); sync();
+        })();
+    </script>
+}

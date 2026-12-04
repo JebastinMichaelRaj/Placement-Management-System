@@ -1,0 +1,28 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Student registration"; }
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body p-4">
+            <h3 class="mb-3">Student registration</h3>
+            <form asp-action="Register" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="row g-3">
+                    <div class="col-md-6"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+                    <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+                    <div class="col-md-6"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Password" class="text-danger"></span></div>
+                    <div class="col-md-6"><label asp-for="ConfirmPassword" class="form-label"></label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
+                    <div class="col-md-6"><label asp-for="RollNumber" class="form-label"></label><input asp-for="RollNumber" class="form-control" /><span asp-validation-for="RollNumber" class="text-danger"></span></div>
+                    <div class="col-md-6"><label asp-for="Branch" class="form-label"></label>
+                        <select asp-for="Branch" class="form-select" asp-items="(SelectList)ViewBag.Branches"><option value="">Select branch</option></select>
+                        <span asp-validation-for="Branch" class="text-danger"></span></div>
+                    <div class="col-md-4"><label asp-for="GraduationYear" class="form-label"></label><input asp-for="GraduationYear" class="form-control" /><span asp-validation-for="GraduationYear" class="text-danger"></span></div>
+                    <div class="col-md-4"><label asp-for="Cgpa" class="form-label">CGPA</label><input asp-for="Cgpa" type="number" step="0.01" min="0" max="10" class="form-control" /><span asp-validation-for="Cgpa" class="text-danger"></span></div>
+                    <div class="col-md-4"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger"></span></div>
+                </div>
+                <button class="btn btn-primary mt-4" type="submit">Register</button>
+                <a class="btn btn-link mt-4" asp-action="Login">Already registered?</a>
+            </form>
+        </div></div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

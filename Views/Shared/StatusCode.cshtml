@@ -1,0 +1,7 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Error " + Model.StatusCode; }
+<div class="text-center py-5">
+    <h1 class="display-4">@Model.StatusCode</h1>
+    <p class="lead">@(Model.StatusCode == 404 ? "We couldn't find the page you were looking for." : "The request could not be completed.")</p>
+    <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+</div>

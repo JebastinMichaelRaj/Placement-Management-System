@@ -1,0 +1,37 @@
+@model ListViewModel<ApplicationFilter, JobApplication>
+@{ ViewData["Title"] = "My applications"; var f = Model.Filter; }
+<h2 class="mb-3">My applications</h2>
+
+<form method="get" class="card card-body mb-3"><div class="row g-2">
+    <div class="col-md-3"><input name="Search" value="@f.Search" class="form-control" placeholder="Search company or role" /></div>
+    <div class="col-md-3"><select name="CompanyId" class="form-select" asp-items="(SelectList)ViewBag.Companies"><option value="">All companies</option></select></div>
+    <div class="col-md-2"><select name="Status" class="form-select" asp-items="(SelectList)ViewBag.Statuses"><option value="">All statuses</option></select></div>
+    <div class="col-md-2"><input name="DateFrom" type="date" value="@(f.DateFrom?.ToString("yyyy-MM-dd"))" class="form-control" title="Applied from" /></div>
+    <div class="col-md-2"><input name="DateTo" type="date" value="@(f.DateTo?.ToString("yyyy-MM-dd"))" class="form-control" title="Applied to" /></div>
+    <div class="col-12 text-end"><button class="btn btn-primary" type="submit">Filter</button> <a class="btn btn-outline-secondary" asp-action="MyApplications">Reset</a></div>
+</div></form>
+
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>Company</th><th>Role</th><th>Drive date</th><th>Applied</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Result.Items)
+    {
+        <tr>
+            <td class="fw-semibold">@a.CompanyName</td><td>@a.RoleTitle</td><td>@a.DriveDate.ToString("dd MMM yyyy")</td><td>@a.AppliedAt.ToString("dd MMM yyyy")</td>
+            <td><partial name="_StatusBadge" model="a.Status" /></td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="ApplicationDetails" asp-route-id="@a.ApplicationId">Track</a>
+                @if (a.CanWithdraw)
+                {
+                    <form asp-action="Withdraw" method="post" class="d-inline" onsubmit="return confirm('Withdraw this application?');">
+                        <input type="hidden" name="applicationId" value="@a.ApplicationId" />
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Withdraw</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    @if (!Model.Result.Items.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">No applications found.</td></tr> }
+    </tbody></table></div>
+    <div class="card-footer bg-white"><partial name="_Pager" model="Model.Result" /></div>
+</div>

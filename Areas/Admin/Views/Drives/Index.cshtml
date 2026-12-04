@@ -1,0 +1,32 @@
+@model ListViewModel<DriveFilter, Drive>
+@{ ViewData["Title"] = "Manage drives"; var f = Model.Filter; }
+<div class="d-flex justify-content-between mb-3"><h2>Company drives</h2><a class="btn btn-primary" asp-action="Create">+ New drive</a></div>
+
+<form method="get" class="card card-body mb-3"><div class="row g-2">
+    <div class="col-md-3"><input name="Search" value="@f.Search" class="form-control" placeholder="Search company, role, location" /></div>
+    <div class="col-md-3"><select name="CompanyId" class="form-select" asp-items="(SelectList)ViewBag.Companies"><option value="">All companies</option></select></div>
+    <div class="col-md-2"><select name="Branch" class="form-select" asp-items="(SelectList)ViewBag.Branches"><option value="">All branches</option></select></div>
+    <div class="col-md-2"><select name="Status" class="form-select" asp-items="(SelectList)ViewBag.Statuses"><option value="">Any status</option></select></div>
+    <div class="col-md-1"><input name="CgpaFrom" type="number" step="0.1" value="@f.CgpaFrom" class="form-control" placeholder="CGPA ≥" /></div>
+    <div class="col-md-1"><input name="CgpaTo" type="number" step="0.1" value="@f.CgpaTo" class="form-control" placeholder="CGPA ≤" /></div>
+    <div class="col-md-3"><input name="DateFrom" type="date" value="@(f.DateFrom?.ToString("yyyy-MM-dd"))" class="form-control" title="Drive date from" /></div>
+    <div class="col-md-3"><input name="DateTo" type="date" value="@(f.DateTo?.ToString("yyyy-MM-dd"))" class="form-control" title="Drive date to" /></div>
+    <div class="col-md-6 text-end"><button class="btn btn-primary">Filter</button> <a class="btn btn-outline-secondary" asp-action="Index">Reset</a></div>
+</div></form>
+
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>Company</th><th>Role</th><th>Min CGPA</th><th>Branches</th><th>Drive date</th><th>Deadline</th><th>Applicants</th><th>Status</th><th></th></tr></thead><tbody>
+    @foreach (var d in Model.Result.Items)
+    {
+        <tr><td class="fw-semibold">@d.CompanyName</td><td>@d.RoleTitle</td><td>@d.MinCgpa.ToString("0.00")</td><td>@d.EligibleBranches</td>
+            <td>@d.DriveDate.ToString("dd MMM yyyy")</td><td>@d.ApplicationDeadline.ToString("dd MMM, HH:mm")</td>
+            <td><a asp-controller="Applications" asp-action="Index" asp-route-driveId="@d.DriveId">@d.ApplicationCount</a></td>
+            <td><span class="badge @d.StatusBadge">@d.StatusText</span></td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@d.DriveId">View</a>
+                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@d.DriveId">Edit</a>
+            </td></tr>
+    }
+    @if (!Model.Result.Items.Any()) { <tr><td colspan="9" class="text-center text-muted py-4">No drives found.</td></tr> }
+    </tbody></table></div>
+    <div class="card-footer bg-white"><partial name="_Pager" model="Model.Result" /></div></div>

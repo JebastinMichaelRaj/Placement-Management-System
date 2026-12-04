@@ -1,0 +1,15 @@
+@model CompanyFormViewModel
+@{ var isNew = Model.CompanyId == 0; ViewData["Title"] = isNew ? "New company" : "Edit company"; }
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card"><div class="card-body p-4">
+    <h3 class="mb-3">@ViewData["Title"]</h3>
+    <form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.CompanyId">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+        <div class="row"><div class="col-md-6 mb-3"><label asp-for="Industry" class="form-label"></label><input asp-for="Industry" class="form-control" /><span asp-validation-for="Industry" class="text-danger"></span></div>
+        <div class="col-md-6 mb-3"><label asp-for="Website" class="form-label"></label><input asp-for="Website" class="form-control" placeholder="https://" /><span asp-validation-for="Website" class="text-danger"></span></div></div>
+        <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="4" class="form-control"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+        <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Active</label></div>
+        <button class="btn btn-primary" type="submit">Save</button> <a class="btn btn-link" asp-action="Index">Cancel</a>
+    </form>
+</div></div></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,34 @@
+@model ApplyViewModel
+@{ ViewData["Title"] = "Apply"; var d = Model.Drive; var s = Model.Student; }
+<div class="row justify-content-center"><div class="col-lg-8"><div class="card"><div class="card-body p-4">
+    <h3>Apply: @d.RoleTitle <small class="text-muted">@d.CompanyName</small></h3>
+    <hr />
+    <div class="row mb-3">
+        <div class="col-md-6"><h6>Drive</h6><ul class="list-unstyled small mb-0">
+            <li>Package: @(d.PackageLpa?.ToString("0.0") ?? "-") LPA</li><li>Min CGPA: @d.MinCgpa.ToString("0.00")</li>
+            <li>Branches: @d.EligibleBranches</li><li>Batch: @d.GraduationYear</li><li>Deadline: @d.ApplicationDeadline.ToString("dd MMM yyyy HH:mm")</li></ul></div>
+        <div class="col-md-6"><h6>Your profile (submitted with application)</h6><ul class="list-unstyled small mb-0">
+            <li>@s.FullName (@s.RollNumber)</li><li>Branch: @s.Branch | Batch: @s.GraduationYear</li><li>CGPA: @s.Cgpa.ToString("0.00")</li>
+            <li>Resume: @(s.ResumeReference ?? "not provided")</li></ul>
+            <a class="small" asp-action="Profile">Update profile</a></div>
+    </div>
+
+    @if (Model.Existing != null && Model.Existing.Status != ApplicationStatus.Withdrawn)
+    {
+        <div class="alert alert-info">You have already applied (status: @Model.Existing.Status). <a asp-action="ApplicationDetails" asp-route-id="@Model.Existing.ApplicationId">View application</a></div>
+    }
+    else if (!Model.Eligibility.IsEligible)
+    {
+        <div class="alert alert-danger"><strong>You are not eligible to apply:</strong><ul class="mb-0">@foreach (var r in Model.Eligibility.Reasons) { <li>@r</li> }</ul></div>
+    }
+    else
+    {
+        <form asp-action="Apply" method="post">
+            <input type="hidden" name="driveId" value="@d.DriveId" />
+            <div class="mb-3"><label class="form-label" for="coverNote">Cover note (optional)</label>
+                <textarea id="coverNote" name="coverNote" rows="4" maxlength="500" class="form-control" placeholder="Why are you a good fit for this role?"></textarea></div>
+            <button class="btn btn-success" type="submit">Submit application</button>
+            <a class="btn btn-link" asp-controller="Drives" asp-action="Details" asp-route-id="@d.DriveId">Cancel</a>
+        </form>
+    }
+</div></div></div></div>

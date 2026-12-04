@@ -1,0 +1,35 @@
+@model Drive
+@{ ViewData["Title"] = Model.CompanyName + " drive"; var d = Model; }
+<nav><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Index">Drives</a></li><li class="breadcrumb-item active">@d.CompanyName</li></ol></nav>
+<div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between">
+        <div><h3 class="mb-0">@d.RoleTitle</h3><div class="text-muted fs-5">@d.CompanyName</div></div>
+        <div><span class="badge @d.StatusBadge fs-6">@d.StatusText</span></div>
+    </div>
+    <hr />
+    <div class="row">
+        <div class="col-md-7"><p style="white-space: pre-line">@(d.Description ?? "No description.")</p></div>
+        <div class="col-md-5"><dl class="row mb-0">
+            <dt class="col-sm-6">Package</dt><dd class="col-sm-6">@(d.PackageLpa?.ToString("0.0") ?? "-") LPA</dd>
+            <dt class="col-sm-6">Location</dt><dd class="col-sm-6">@(d.Location ?? "-")</dd>
+            <dt class="col-sm-6">Min CGPA</dt><dd class="col-sm-6">@d.MinCgpa.ToString("0.00")</dd>
+            <dt class="col-sm-6">Branches</dt><dd class="col-sm-6">@d.EligibleBranches</dd>
+            <dt class="col-sm-6">Batch</dt><dd class="col-sm-6">@d.GraduationYear</dd>
+            <dt class="col-sm-6">Drive date</dt><dd class="col-sm-6">@d.DriveDate.ToString("dd MMM yyyy HH:mm")</dd>
+            <dt class="col-sm-6">Deadline</dt><dd class="col-sm-6">@d.ApplicationDeadline.ToString("dd MMM yyyy HH:mm")</dd>
+            <dt class="col-sm-6">Applicants</dt><dd class="col-sm-6">@d.ApplicationCount</dd></dl></div>
+    </div>
+    <hr />
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@d.DriveId">Edit</a>
+        <a class="btn btn-outline-primary" asp-controller="Applications" asp-action="Index" asp-route-driveId="@d.DriveId">View applications</a>
+        @if (d.IsActive)
+        {
+            <form asp-action="ToggleOpen" method="post"><input type="hidden" name="id" value="@d.DriveId" /><input type="hidden" name="returnTo" value="details" /><input type="hidden" name="open" value="@((!d.IsOpen).ToString().ToLower())" />
+                <button class="btn @(d.IsOpen ? "btn-outline-warning" : "btn-outline-success")">@(d.IsOpen ? "Close applications" : "Open applications")</button></form>
+        }
+        <form asp-action="ToggleActive" method="post"><input type="hidden" name="id" value="@d.DriveId" /><input type="hidden" name="returnTo" value="details" /><input type="hidden" name="active" value="@((!d.IsActive).ToString().ToLower())" />
+            <button class="btn @(d.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(d.IsActive ? "Deactivate" : "Activate")</button></form>
+        <a class="btn btn-link" asp-controller="Drives" asp-area="" asp-action="Details" asp-route-id="@d.DriveId">Public view</a>
+    </div>
+</div></div>

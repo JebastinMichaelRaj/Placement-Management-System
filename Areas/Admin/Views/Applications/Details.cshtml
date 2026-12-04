@@ -1,0 +1,57 @@
+@model ApplicationDetailsViewModel
+@{ ViewData["Title"] = "Application #" + Model.Application.ApplicationId; var a = Model.Application; }
+<nav><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Index">Applications</a></li><li class="breadcrumb-item active">#@a.ApplicationId</li></ol></nav>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card mb-3"><div class="card-body">
+            <h5>Student</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Name</dt><dd class="col-sm-8">@a.StudentName</dd>
+                <dt class="col-sm-4">Roll no.</dt><dd class="col-sm-8">@a.RollNumber</dd>
+                <dt class="col-sm-4">Branch</dt><dd class="col-sm-8">@a.Branch</dd>
+                <dt class="col-sm-4">CGPA</dt><dd class="col-sm-8">@a.Cgpa.ToString("0.00")</dd>
+            </dl>
+            <a class="small" asp-controller="Placements" asp-action="Index" asp-route-studentId="@a.StudentId">Student placement history</a>
+        </div></div>
+        <div class="card"><div class="card-body">
+            <h5>Application</h5>
+            <dl class="row mb-2">
+                <dt class="col-sm-4">Drive</dt><dd class="col-sm-8"><a asp-controller="Drives" asp-action="Details" asp-route-id="@a.DriveId">@a.CompanyName - @a.RoleTitle</a></dd>
+                <dt class="col-sm-4">Applied</dt><dd class="col-sm-8">@a.AppliedAt.ToString("dd MMM yyyy HH:mm")</dd>
+                <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><partial name="_StatusBadge" model="a.Status" /></dd>
+                <dt class="col-sm-4">Cover note</dt><dd class="col-sm-8">@(a.CoverNote ?? "-")</dd>
+            </dl>
+            @if (Model.Placement != null)
+            {
+                <div class="alert @(Model.Placement.Outcome == ApplicationStatus.Selected ? "alert-success" : "alert-secondary") mb-2">
+                    <strong>@Model.Placement.Outcome</strong>
+                    @if (Model.Placement.PackageLpa.HasValue) { <span> - @Model.Placement.PackageLpa.Value.ToString("0.00") LPA</span> }
+                    @if (Model.Placement.JoiningDate.HasValue) { <span>, joining @Model.Placement.JoiningDate.Value.ToString("dd MMM yyyy")</span> }
+                    @if (!string.IsNullOrWhiteSpace(Model.Placement.Remarks)) { <div class="small">@Model.Placement.Remarks</div> }
+                </div>
+            }
+            @if (a.Status == ApplicationStatus.Applied)
+            {
+                <form asp-action="Shortlist" method="post" class="mb-2">
+                    <input type="hidden" name="id" value="@a.ApplicationId" />
+                    <div class="input-group"><input name="note" class="form-control" maxlength="300" placeholder="Optional note for the audit trail" /><button class="btn btn-info">Shortlist</button></div>
+                </form>
+            }
+            @if (ApplicationStatus.NextStates(a.Status).Contains(ApplicationStatus.Selected) || Model.Placement != null)
+            {
+                <a class="btn btn-primary" asp-controller="Placements" asp-action="Record" asp-route-applicationId="@a.ApplicationId">@(Model.Placement == null ? "Record outcome" : "Edit placement record")</a>
+            }
+        </div></div>
+    </div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+        <h5>Status audit trail</h5>
+        <ul class="timeline mt-3">
+            @foreach (var h in Model.History)
+            {
+                <li><div><strong>@h.NewStatus</strong> @(h.OldStatus != null ? $"(from {h.OldStatus})" : "")</div>
+                    <div class="small text-muted">@h.ChangedAt.ToString("dd MMM yyyy HH:mm") by @h.ChangedByName</div>
+                    @if (!string.IsNullOrWhiteSpace(h.Note)) { <div class="small">@h.Note</div> }</li>
+            }
+        </ul>
+    </div></div></div>
+</div>

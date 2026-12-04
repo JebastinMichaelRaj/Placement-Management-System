@@ -1,0 +1,56 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Admin dashboard"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Placement cell dashboard</h2>
+    <div><a class="btn btn-primary" asp-controller="Drives" asp-action="Create">+ New drive</a> <a class="btn btn-outline-primary" asp-controller="Companies" asp-action="Create">+ New company</a></div>
+</div>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="display-6">@Model.OpenDrives</div><div class="text-muted">Open drives</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="display-6">@Model.TotalApplications</div><div class="text-muted">Applications</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="display-6">@Model.StudentsPlaced <small class="fs-6 text-muted">/ @Model.TotalStudents</small></div><div class="text-muted">Students placed (@Model.PlacementPercent%)</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="display-6">@(Model.AveragePackage?.ToString("0.0") ?? "-")</div><div class="text-muted">Avg package LPA (max @(Model.HighestPackage?.ToString("0.0") ?? "-"))</div></div></div></div>
+</div>
+
+@if (User.IsInRole(AppRoles.Admin) && Model.PendingFeedback > 0)
+{
+    <div class="alert alert-warning">@Model.PendingFeedback review(s) awaiting moderation. <a asp-controller="Feedback" asp-action="Index">Review now</a></div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card mb-3"><div class="card-header bg-white"><strong>Applications by status</strong></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var st in ApplicationStatus.All)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a asp-controller="Applications" asp-action="Index" asp-route-status="@st" class="text-decoration-none"><partial name="_StatusBadge" model="st" /></a>
+                        <strong>@(Model.ApplicationsByStatus.FirstOrDefault(x => x.Status == st)?.Count ?? 0)</strong>
+                    </li>
+                }
+            </ul></div>
+        <div class="card"><div class="card-header bg-white"><strong>Branch-wise placement</strong></div>
+            <table class="table table-sm mb-0"><thead><tr><th>Branch</th><th>Students</th><th>Placed</th></tr></thead><tbody>
+                @foreach (var b in Model.BranchStats) { <tr><td>@b.Branch</td><td>@b.Students</td><td>@b.Placed</td></tr> }
+            </tbody></table></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card mb-3"><div class="card-header bg-white d-flex justify-content-between"><strong>Recent applications</strong><a asp-controller="Applications" asp-action="Index">All</a></div>
+            <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Student</th><th>Company / role</th><th>Applied</th><th>Status</th><th></th></tr></thead><tbody>
+                @foreach (var a in Model.RecentApplications)
+                {
+                    <tr><td>@a.StudentName<div class="small text-muted">@a.RollNumber - @a.Branch</div></td><td>@a.CompanyName<div class="small text-muted">@a.RoleTitle</div></td>
+                        <td>@a.AppliedAt.ToString("dd MMM")</td><td><partial name="_StatusBadge" model="a.Status" /></td>
+                        <td><a class="btn btn-sm btn-outline-primary" asp-controller="Applications" asp-action="Details" asp-route-id="@a.ApplicationId">Open</a></td></tr>
+                }
+            </tbody></table></div></div>
+        <div class="card"><div class="card-header bg-white d-flex justify-content-between"><strong>Upcoming open drives</strong><a asp-controller="Drives" asp-action="Index">Manage</a></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var d in Model.UpcomingDrives)
+                {
+                    <li class="list-group-item d-flex justify-content-between"><span>@d.CompanyName - @d.RoleTitle <span class="text-muted small">(@d.DriveDate.ToString("dd MMM"))</span></span>
+                        <span class="badge text-bg-light">@d.ApplicationCount applicants</span></li>
+                }
+            </ul></div>
+    </div>
+</div>

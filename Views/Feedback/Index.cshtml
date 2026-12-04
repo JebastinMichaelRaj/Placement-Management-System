@@ -1,0 +1,32 @@
+@model ListViewModel<FeedbackFilter, Feedback>
+@{ ViewData["Title"] = "My feedback"; var reviewable = (List<Drive>)ViewBag.Reviewable; }
+<h2 class="mb-3">Company feedback</h2>
+
+@if (reviewable.Any())
+{
+    <div class="card mb-4"><div class="card-header bg-white"><strong>Drives you can review</strong></div>
+        <ul class="list-group list-group-flush">
+        @foreach (var d in reviewable)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>@d.CompanyName - @d.RoleTitle <span class="text-muted small">(@d.DriveDate.ToString("dd MMM yyyy"))</span></span>
+                <a class="btn btn-sm btn-primary" asp-action="Create" asp-route-driveId="@d.DriveId">Write review</a>
+            </li>
+        }
+        </ul></div>
+}
+
+<div class="card"><div class="card-header bg-white"><strong>My reviews</strong></div>
+<div class="table-responsive"><table class="table mb-0">
+    <thead class="table-light"><tr><th>Company</th><th>Rating</th><th>Review</th><th>Submitted</th><th>Moderation</th></tr></thead>
+    <tbody>
+    @foreach (var f in Model.Result.Items)
+    {
+        <tr><td>@f.CompanyName<div class="small text-muted">@f.RoleTitle</div></td><td class="rating-star">@(new string('★', f.Rating))</td><td>@f.Review
+            @if (!string.IsNullOrWhiteSpace(f.ModerationNote)) { <div class="small text-muted">Moderator: @f.ModerationNote</div> }</td>
+            <td>@f.CreatedAt.ToString("dd MMM yyyy")</td>
+            <td><span class="badge @(f.Status == FeedbackStatus.Approved ? "text-bg-success" : f.Status == FeedbackStatus.Rejected ? "text-bg-danger" : "text-bg-warning")">@f.Status</span></td></tr>
+    }
+    @if (!Model.Result.Items.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">You haven't submitted any reviews yet.</td></tr> }
+    </tbody></table></div>
+<div class="card-footer bg-white"><partial name="_Pager" model="Model.Result" /></div></div>

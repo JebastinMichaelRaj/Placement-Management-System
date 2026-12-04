@@ -1,0 +1,28 @@
+@model ListViewModel<ApplicationFilter, JobApplication>
+@{ ViewData["Title"] = "Applications"; var f = Model.Filter; }
+<h2 class="mb-3">Applications</h2>
+<form method="get" class="card card-body mb-3"><div class="row g-2">
+    <input type="hidden" name="DriveId" value="@f.DriveId" />
+    <div class="col-md-3"><input name="Search" value="@f.Search" class="form-control" placeholder="Student, roll no., company, role" /></div>
+    <div class="col-md-3"><select name="CompanyId" class="form-select" asp-items="(SelectList)ViewBag.Companies"><option value="">All companies</option></select></div>
+    <div class="col-md-2"><select name="Branch" class="form-select" asp-items="(SelectList)ViewBag.Branches"><option value="">All branches</option></select></div>
+    <div class="col-md-2"><select name="Status" class="form-select" asp-items="(SelectList)ViewBag.Statuses"><option value="">All statuses</option></select></div>
+    <div class="col-md-1"><input name="CgpaFrom" type="number" step="0.1" value="@f.CgpaFrom" class="form-control" placeholder="CGPA ≥" /></div>
+    <div class="col-md-1"><input name="CgpaTo" type="number" step="0.1" value="@f.CgpaTo" class="form-control" placeholder="CGPA ≤" /></div>
+    <div class="col-md-3"><input name="DateFrom" type="date" value="@(f.DateFrom?.ToString("yyyy-MM-dd"))" class="form-control" title="Applied from" /></div>
+    <div class="col-md-3"><input name="DateTo" type="date" value="@(f.DateTo?.ToString("yyyy-MM-dd"))" class="form-control" title="Applied to" /></div>
+    <div class="col-md-6 text-end"><button class="btn btn-primary">Filter</button> <a class="btn btn-outline-secondary" asp-action="Index">Reset</a></div>
+</div></form>
+@if (f.DriveId.HasValue) { <div class="alert alert-info py-2">Showing applications for drive #@f.DriveId. <a asp-action="Index">Clear</a></div> }
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>Student</th><th>Branch</th><th>CGPA</th><th>Company / role</th><th>Applied</th><th>Status</th><th></th></tr></thead><tbody>
+    @foreach (var a in Model.Result.Items)
+    {
+        <tr><td class="fw-semibold">@a.StudentName<div class="small text-muted">@a.RollNumber</div></td><td>@a.Branch</td><td>@a.Cgpa.ToString("0.00")</td>
+            <td>@a.CompanyName<div class="small text-muted">@a.RoleTitle</div></td><td>@a.AppliedAt.ToString("dd MMM yyyy")</td>
+            <td><partial name="_StatusBadge" model="a.Status" /></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@a.ApplicationId">Open</a></td></tr>
+    }
+    @if (!Model.Result.Items.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No applications found.</td></tr> }
+    </tbody></table></div>
+    <div class="card-footer bg-white"><partial name="_Pager" model="Model.Result" /></div></div>

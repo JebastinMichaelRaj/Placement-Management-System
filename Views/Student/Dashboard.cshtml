@@ -1,0 +1,61 @@
+@model StudentDashboardViewModel
+@{ ViewData["Title"] = "My dashboard"; var s = Model.Student; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h2 class="mb-0">Welcome, @s.FullName</h2><div class="text-muted">@s.RollNumber | @s.Branch | Batch @s.GraduationYear | CGPA @s.Cgpa.ToString("0.00")</div></div>
+    <a class="btn btn-outline-primary" asp-action="Profile">Edit profile</a>
+</div>
+
+@if (string.IsNullOrWhiteSpace(s.ResumeReference) || string.IsNullOrWhiteSpace(s.Skills))
+{
+    <div class="alert alert-warning">Your profile is incomplete. Add your skills and resume reference to improve your chances. <a asp-action="Profile">Complete profile</a></div>
+}
+
+<div class="row g-3 mb-4 text-center">
+    @foreach (var st in ApplicationStatus.All)
+    {
+        <div class="col-6 col-md"><div class="card stat-card"><div class="card-body"><div class="display-6">@Model.Count(st)</div><partial name="_StatusBadge" model="st" /></div></div></div>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-header bg-white d-flex justify-content-between"><strong>Recent applications</strong><a asp-action="MyApplications">View all</a></div>
+            <div class="table-responsive"><table class="table mb-0">
+                <thead class="table-light"><tr><th>Company</th><th>Role</th><th>Applied</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var a in Model.RecentApplications)
+                {
+                    <tr><td>@a.CompanyName</td><td>@a.RoleTitle</td><td>@a.AppliedAt.ToString("dd MMM yyyy")</td><td><partial name="_StatusBadge" model="a.Status" /></td>
+                        <td><a class="btn btn-sm btn-outline-secondary" asp-action="ApplicationDetails" asp-route-id="@a.ApplicationId">Track</a></td></tr>
+                }
+                @if (!Model.RecentApplications.Any()) { <tr><td colspan="5" class="text-muted text-center py-3">You haven't applied to any drive yet.</td></tr> }
+                </tbody></table></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card mb-3"><div class="card-header bg-white"><strong>Drives you're eligible for</strong></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var d in Model.EligibleDrives)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div><div class="fw-semibold">@d.CompanyName - @d.RoleTitle</div><div class="small text-muted">Apply by @d.ApplicationDeadline.ToString("dd MMM")</div></div>
+                        <a class="btn btn-sm btn-primary" asp-controller="Drives" asp-action="Details" asp-route-id="@d.DriveId">View</a>
+                    </li>
+                }
+                @if (!Model.EligibleDrives.Any()) { <li class="list-group-item text-muted">No open drives match your profile right now.</li> }
+            </ul>
+        </div>
+        @if (Model.ReviewableDrives.Any())
+        {
+            <div class="card"><div class="card-header bg-white"><strong>Share your feedback</strong></div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var d in Model.ReviewableDrives.Take(3))
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">@d.CompanyName - @d.RoleTitle
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Feedback" asp-action="Create" asp-route-driveId="@d.DriveId">Review</a></li>
+                    }
+                </ul></div>
+        }
+    </div>
+</div>

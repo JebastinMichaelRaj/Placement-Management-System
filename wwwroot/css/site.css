@@ -1,0 +1,11 @@
+body { background: #f6f8fb; }
+.navbar-brand { font-weight: 700; letter-spacing: .3px; }
+.hero { background: linear-gradient(135deg, #0d3b66, #1d6fa5); color: #fff; border-radius: .75rem; }
+.stat-card .display-6 { font-weight: 700; }
+.card { border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.table > :not(caption) > * > * { vertical-align: middle; }
+footer { font-size: .875rem; }
+.timeline { list-style: none; padding-left: 0; border-left: 3px solid #dee2e6; margin-left: .5rem; }
+.timeline li { position: relative; padding: 0 0 1rem 1.25rem; }
+.timeline li::before { content: ""; position: absolute; left: -9px; top: .3rem; width: 15px; height: 15px; border-radius: 50%; background: #1d6fa5; border: 3px solid #fff; }
+.rating-star { color: #f5a623; }
